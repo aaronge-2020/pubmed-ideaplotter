@@ -1,0 +1,35 @@
+name: Deploy PubMed IdeaPlotter
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and assemble the tested bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat ideaplotter-bundle.zip.part-{00,01,02,03} > ideaplotter-bundle.zip
+          echo '196fcd968a4eb51401d44d6bfaf39f0a0f4bbf62f92588aa65ac47ee50fb28e7  ideaplotter-bundle.zip' | sha256sum --check
+          unzip -q ideaplotter-bundle.zip -d site
+          cd site
+          node tests/engine.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/public
+      - uses: actions/deploy-pages@v4
+        id: deployment
