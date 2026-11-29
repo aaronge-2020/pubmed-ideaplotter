@@ -1,4 +1,4 @@
-name: Deploy PubMed IdeaPlotter
+name: Deploy Cardiology IdeaPlotter
 on:
   push:
     branches: [main]
@@ -18,16 +18,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify and assemble the tested bundle
+      - name: Verify and unpack the cardiology release
         shell: bash
         run: |
           set -euo pipefail
-          cat ideaplotter-bundle.zip.part-{00,01,02,03} > ideaplotter-bundle.zip
-          echo '196fcd968a4eb51401d44d6bfaf39f0a0f4bbf62f92588aa65ac47ee50fb28e7  ideaplotter-bundle.zip' | sha256sum --check
-          unzip -q ideaplotter-bundle.zip -d site
-          python3 atlas-compat.py site/public/atlas.html
+          echo '284a995f3e46fcfc10365a5a15092086db2162897d4ad5df0d4e062c98e4eb79  cardiology-release.zip' | sha256sum --check
+          unzip -q cardiology-release.zip -d site
           cd site
-          node tests/engine.mjs
+          python3 tests/verify-release.py
+          node --check public/cardiology/runtime.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
