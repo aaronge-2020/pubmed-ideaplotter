@@ -1,4 +1,4 @@
-name: Deploy Cardiology IdeaPlotter
+name: Deploy Qwen Cardiology IdeaPlotter
 on:
   push:
     branches: [main]
@@ -18,15 +18,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify and unpack the cardiology release
+      - name: Verify the corpus and exact map coverage
         shell: bash
         run: |
           set -euo pipefail
+          cat qwen-cardiology.zip.part-* > qwen-cardiology.zip
+          echo 'd957a533edfc5b09febbe18573d3c7457c464bd25af59ee11c858e39a679df31  qwen-cardiology.zip' | sha256sum --check
+          unzip -q qwen-cardiology.zip -d qwen
+          python3 qwen/tests/verify-build.py qwen/qwen-data
+          node --check qwen/qwen-map.mjs
           echo '284a995f3e46fcfc10365a5a15092086db2162897d4ad5df0d4e062c98e4eb79  cardiology-release.zip' | sha256sum --check
           unzip -q cardiology-release.zip -d site
-          cd site
-          python3 tests/verify-release.py
-          node --check public/cardiology/runtime.mjs
+          mv site/public/index.html site/public/idea-lab.html
+          cp -r qwen/{index.html,qwen-map.css,qwen-map.mjs,qwen-source.zip,qwen-data} site/public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
