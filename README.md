@@ -1,13 +1,8 @@
-# Cardiology IdeaPlotter · Qwen PubMed Atlas
+# Cardiology IdeaPlotter
+[Open the original IdeaPlotter explorer adapted to cardiology](https://aaronge-2020.github.io/pubmed-ideaplotter/). Paper selection, 2D/3D, lasso, gaps, blends, example ideas and browser-saved drafts are available on the home page.
 
-[Open the current public map](https://aaronge-2020.github.io/pubmed-ideaplotter/).
+The browser workspace uses 6,249 precomputed Qwen3-Embedding-0.6B article vectors, pinned to published companion data from [aaekay/pubmed-embeddings](https://huggingface.co/datasets/aaekay/pubmed-embeddings). It preserves source Qwen XY and computes a distinct 3D UMAP from the actual vectors. Select any workspace point for linked PubMed details. The no-key study-outline writer uses Qwen blend geometry and evidence links; it does not re-embed the prose, call a hosted LLM, or establish novelty.
 
-Every in-scope PMID with a published Qwen point is mapped, with no reservoir sampling. The home view is an all-mapped-paper density layer. Zoom in to load interactive tiles containing the individual points, or enter a PMID to jump to its actual point. An in-scope PMID without a published coordinate is explicitly labeled as such, and still has a PubMed link. No coordinates are imputed.
+[Full Qwen Atlas](https://aaronge-2020.github.io/pubmed-ideaplotter/atlas.html) retains all 2,799,185 scope records with an available Atlas coordinate. The official PubMed query yielded another 1,259,645 records with no released coordinate; they can be looked up by PMID. The full view is not the browser scoring corpus. Use the link from eligible Atlas paper cards to return directly to the workspace paper.
 
-**Scope:** [NCBI PubMed](https://pubmed.ncbi.nlm.nih.gov/) with an inclusive cardiology definition based on MeSH trees and title/abstract terms. Coverage shows the exact query, retrieval date, and counts. It includes related cardiovascular research and any PubMed publication type returned by the query. It is a dated snapshot, not all papers in journals outside PubMed or a live index.
-
-**Coordinates:** [aaekay / PubMed Atlas](https://huggingface.co/datasets/aaekay/pubmed-atlas) at `89ee043d3bf1b25176fcb501771077bf3cdcf902`, 28,460,827 source rows, using Qwen/Qwen3-Embedding-0.6B. License [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptations: PMID inclusion join, uint16 map-coordinate quantization, binary sharding, all-point overview density and public visual explorer. The full rows retain their unique PubMed identifiers. The public shards contain coordinates and IDs, not abstracts.
-
-**Idea generation:** The full Qwen view is a 2D map. Its geometry does not establish research novelty. The independent [original MedCPT IdeaPlotter lab](https://aaronge-2020.github.io/pubmed-ideaplotter/idea-lab.html) is kept and labeled separately because its embeddings, corpus and distance measurements differ; this build does not pass Qwen points to its engine. The upstream [Obsolete-Robot/IdeaPlotter](https://github.com/Obsolete-Robot/IdeaPlotter) MIT notice is included.
-
-Use the **Source** link in the app to download the acquisition, build, viewer and verification code. See `specs/plan.md` for the build sequence.
+Source credits: the [original IdeaPlotter repository](https://github.com/Obsolete-Robot/IdeaPlotter) is MIT. The companion Qwen dataset and [PubMed Atlas](https://huggingface.co/datasets/aaekay/pubmed-atlas) are CC BY 4.0; adaptations include the scope join, workspace stratification, quantized delivery, and new 3D projection. Every mapped point preserves its original PMID. Public artifacts contain titles, embeddings and coordinates, not article abstracts or private inputs.
