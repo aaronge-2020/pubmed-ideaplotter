@@ -1,4 +1,4 @@
-name: Deploy Qwen Cardiology IdeaPlotter
+name: Deploy Cardiology IdeaPlotter
 on:
   push:
     branches: [main]
@@ -18,22 +18,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify the corpus and exact map coverage
+      - name: Verify workspace and restore the full Qwen Atlas as a separate view
         shell: bash
         run: |
           set -euo pipefail
+          echo 'cc12a654b500245b50f26e0c28fe73e73e8093394b8995d1c737d98cf41b8440  qwen-workspace.zip' | sha256sum --check
+          unzip -q qwen-workspace.zip -d release
+          cd release
+          python3 tests/verify.py
+          node --check public/cardiology/runtime.mjs
+          node --check public/qwen-map.mjs
+          cd ..
           cat qwen-cardiology.zip.part-* > qwen-cardiology.zip
           echo 'd957a533edfc5b09febbe18573d3c7457c464bd25af59ee11c858e39a679df31  qwen-cardiology.zip' | sha256sum --check
-          unzip -q qwen-cardiology.zip -d qwen
-          python3 qwen/tests/verify-build.py qwen/qwen-data
-          node --check qwen/qwen-map.mjs
-          echo '284a995f3e46fcfc10365a5a15092086db2162897d4ad5df0d4e062c98e4eb79  cardiology-release.zip' | sha256sum --check
-          unzip -q cardiology-release.zip -d site
-          mv site/public/index.html site/public/idea-lab.html
-          cp -r qwen/{index.html,qwen-map.css,qwen-map.mjs,qwen-source.zip,qwen-data} site/public/
+          unzip -q qwen-cardiology.zip -d atlas
+          cp -r atlas/{qwen-data,qwen-map.css,qwen-source.zip} release/public/
+          cp release/public/index.html release/public/idea-lab.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/public
+          path: release/public
       - uses: actions/deploy-pages@v4
         id: deployment
